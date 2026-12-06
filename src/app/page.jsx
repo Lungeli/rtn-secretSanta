@@ -38,7 +38,6 @@ export default function AdminPage() {
   const [hydrated, setHydrated] = useState(false);
     const [budget, setBudget] = useState("");
   const [date, setDate] = useState("");
-  const [note, setNote] = useState("");
   const [participants, setParticipants] = useState(emptyParticipants);
   const [exclusions, setExclusions] = useState({}); // { name: [names] }
   const [generatedResults, setGeneratedResults] = useState([]); // [{ id, name, token }]
@@ -55,7 +54,6 @@ export default function AdminPage() {
     if (d) {
       setBudget(d.budget || "");
       setDate(d.date || "");
-      setNote(d.note || "");
       const ps = d.participants.filter((p) => p && typeof p.id === "string");
       while (ps.length < 3) ps.push({ id: uid(), name: "" });
       setParticipants(ps);
@@ -78,12 +76,12 @@ export default function AdminPage() {
       try {
         localStorage.setItem(
           STORAGE_KEY,
-          JSON.stringify({ budget, date, note, participants, exclusions, generatedResults, isGenerated, copiedIds, lastSaved: Date.now() })
+          JSON.stringify({ budget, date, participants, exclusions, generatedResults, isGenerated, copiedIds, lastSaved: Date.now() })
         );
       } catch {}
     }, SAVE_DEBOUNCE_MS);
     return () => clearTimeout(t);
-  }, [hydrated, budget, date, note, participants, exclusions, generatedResults, isGenerated, copiedIds]);
+  }, [hydrated, budget, date, participants, exclusions, generatedResults, isGenerated, copiedIds]);
 
   const names = useMemo(() => participants.map((p) => p.name.trim()).filter(Boolean), [participants]);
   const locked = isGenerated;
@@ -123,7 +121,7 @@ export default function AdminPage() {
       return setError("Participant names must be unique.");
     const pairs = generatePairings(named.map((p) => p.name.trim()), exclusions);
     if (!pairs) return setError("No valid draw exists with these exclusions.");
-    const meta = { eventTitle: "", budget: budget.trim(), date, note: note.trim() };
+    const meta = { eventTitle: "", budget: budget.trim(), date, note: "" };
     setGeneratedResults(
       named.map((p) => {
         const giver = p.name.trim();
@@ -154,7 +152,7 @@ export default function AdminPage() {
     if (!window.confirm("Start over? This clears the current draw and all invite links.")) return;
     try { localStorage.removeItem(STORAGE_KEY); } catch {}
     skipSave.current = true;
-    setBudget(""); setDate(""); setNote("");
+    setBudget(""); setDate("");
     setParticipants(emptyParticipants());
     setExclusions({});
     setGeneratedResults([]);
@@ -182,9 +180,21 @@ export default function AdminPage() {
       <section className="mt-6 rounded-xl border border-line bg-white p-4 shadow-sm">
         <h2 className="mb-3 font-semibold">Event Settings</h2>
         <div className="grid grid-cols-2 gap-2">
-          <input className={inputCls} placeholder="Minimum budget (e.g. $30)" aria-label="Minimum budget" value={budget} disabled={locked} onChange={(e) => setBudget(e.target.value)} />
-          <input className={inputCls} type="date" aria-label="Date" value={date} disabled={locked} onChange={(e) => setDate(e.target.value)} />
-          <input className={`${inputCls} col-span-2`} placeholder="Note for everyone (optional)" value={note} disabled={locked} onChange={(e) => setNote(e.target.value)} />
+          <input className={`${inputCls} col-span-2`} placeholder="Minimum budget (e.g. $30)" aria-label="Minimum budget" value={budget} disabled={locked} onChange={(e) => setBudget(e.target.value)} />
+          <input
+            className={`${inputCls} col-span-2`}
+            type={date ? "date" : "text"}
+            placeholder="Date"
+            aria-label="Date"
+            value={date}
+            disabled={locked}
+            onFocus={(e) => {
+              e.target.type = "date";
+              try { e.target.showPicker?.(); } catch {}
+            }}
+            onBlur={(e) => { if (!e.target.value) e.target.type = "text"; }}
+            onChange={(e) => setDate(e.target.value)}
+          />
         </div>
       </section>
 
@@ -281,7 +291,7 @@ export default function AdminPage() {
 
         {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
 
-        {(isGenerated || participants.some((p) => p.name) || budget || date || note) && (
+        {(isGenerated || participants.some((p) => p.name) || budget || date) && (
           <button type="button" onClick={reset} className="mt-6 w-full rounded-lg border border-line py-2 text-sm text-navy-soft hover:border-red-300 hover:text-red-700">
             Reset / Start Over
           </button>
