@@ -90,7 +90,10 @@ export default function RevealPage() {
   }
 
   const { giver, receiver, eventTitle, budget, date, note } = data;
-  const prettyDate = date ? new Date(date + "T00:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
+  const dateObj = date ? new Date(date + "T00:00:00") : null;
+  const prettyDate = dateObj
+    ? `${dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} - ${dateObj.toLocaleDateString("en-US", { weekday: "long" })}`
+    : "";
 
   return (
     <div className="flex min-h-screen flex-col items-center px-6 pb-24 pt-14 text-center text-gold-dark">

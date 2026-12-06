@@ -180,7 +180,7 @@ export default function AdminPage() {
       <section className="mt-6 rounded-xl border border-line bg-white p-4 shadow-sm">
         <h2 className="mb-3 font-semibold">Event Settings</h2>
         <div className="grid grid-cols-2 gap-2">
-          <input className={`${inputCls} col-span-2`} placeholder="Minimum budget (e.g. $30)" aria-label="Minimum budget" value={budget} disabled={locked} onChange={(e) => setBudget(e.target.value)} />
+          <input className={`${inputCls} col-span-2`} placeholder="Minimum budget (e.g. Rs 100)" aria-label="Minimum budget" value={budget} disabled={locked} onChange={(e) => setBudget(e.target.value)} />
           <div className="relative col-span-2">
             <input
               type="date"
