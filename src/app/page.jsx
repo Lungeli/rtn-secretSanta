@@ -181,20 +181,24 @@ export default function AdminPage() {
         <h2 className="mb-3 font-semibold">Event Settings</h2>
         <div className="grid grid-cols-2 gap-2">
           <input className={`${inputCls} col-span-2`} placeholder="Minimum budget (e.g. $30)" aria-label="Minimum budget" value={budget} disabled={locked} onChange={(e) => setBudget(e.target.value)} />
-          <input
-            className={`${inputCls} col-span-2`}
-            type={date ? "date" : "text"}
-            placeholder="Date"
-            aria-label="Date"
-            value={date}
-            disabled={locked}
-            onFocus={(e) => {
-              e.target.type = "date";
-              try { e.target.showPicker?.(); } catch {}
-            }}
-            onBlur={(e) => { if (!e.target.value) e.target.type = "text"; }}
-            onChange={(e) => setDate(e.target.value)}
-          />
+          <div className="relative col-span-2">
+            <input
+              type="date"
+              aria-label="Date"
+              value={date}
+              disabled={locked}
+              onClick={(e) => { try { e.target.showPicker?.(); } catch {} }}
+              onChange={(e) => setDate(e.target.value)}
+              className={`${inputCls} peer block min-h-[38px] appearance-none text-left ${
+                date ? "" : "[&::-webkit-datetime-edit]:opacity-0 focus:[&::-webkit-datetime-edit]:opacity-100"
+              }`}
+            />
+            {!date && (
+              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-navy-soft/50 peer-focus:hidden">
+                Date
+              </span>
+            )}
+          </div>
         </div>
       </section>
 
@@ -291,11 +295,9 @@ export default function AdminPage() {
 
         {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
 
-        {(isGenerated || participants.some((p) => p.name) || budget || date) && (
-          <button type="button" onClick={reset} className="mt-6 w-full rounded-lg border border-line py-2 text-sm text-navy-soft hover:border-red-300 hover:text-red-700">
-            Reset / Start Over
-          </button>
-        )}
+        <button type="button" onClick={reset} className="mt-6 w-full rounded-lg border border-line py-2.5 text-sm text-navy-soft hover:border-red-300 hover:text-red-700">
+          Reset / Start Over
+        </button>
       </section>
 
       <p className="mt-auto pt-10 text-center text-xs text-navy-soft">Made by Magical ❤️</p>
